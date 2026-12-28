@@ -8,6 +8,7 @@ import authRoutes from './routes/authRoutes.js';
 import resourceRoutes from './routes/resourceRoutes.js';
 import progressRoutes from './routes/progressRoutes.js';
 import { originCheck } from './middleware/originCheck.js';
+import { apiLimiter } from './middleware/rateLimit.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -20,6 +21,7 @@ export function createApp() {
   if (env.NODE_ENV !== 'test') {
     app.use(morgan(env.isProduction ? 'combined' : 'dev'));
   }
+  app.use('/api', apiLimiter);
   app.use('/api', originCheck);
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
