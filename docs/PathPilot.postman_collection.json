@@ -1,0 +1,374 @@
+{
+  "info": {
+    "name": "PathPilot / SkillSynapse API",
+    "description": "Complete Postman collection for PathPilot (SkillSynapse) backend APIs.\n\n- Phases 1 & 2 (Health + Auth) are LIVE right now.\n- Phase 3 (Resources + Progress) are pre-configured and ready to test once Phase 3 is built.\n\nCookies: Postman automatically stores and sends the HttpOnly `token` cookie for `{{baseUrl}}` after Register or Login — no Bearer token setup needed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "clientOrigin",
+      "value": "http://localhost:5173",
+      "type": "string"
+    },
+    {
+      "key": "resourceId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health (Live)",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Public health endpoint. Expected: 200 { \"status\": \"ok\" }"
+          }
+        },
+        {
+          "name": "Not Found (404 check)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/does-not-exist",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "does-not-exist"]
+            },
+            "description": "Verifies standard 404 error shape."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth (Live - Phase 2)",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"student@example.com\",\n  \"password\": \"StrongPass123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Creates a student account and sets HttpOnly JWT cookie. Expected: 201 { data: user } (no passwordHash). Repeating returns 409 EMAIL_IN_USE."
+          }
+        },
+        {
+          "name": "Login Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"StrongPass123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Logs in and sets HttpOnly JWT cookie. Expected: 200 { data: user }. Wrong email or password returns 401 with identical message."
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Protected. Requires HttpOnly `token` cookie set by Register/Login. Expected: 200 { data: user } or 401."
+          }
+        },
+        {
+          "name": "Logout Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Clears auth cookie. Expected: 204 No Content. Calling /api/auth/me afterward returns 401."
+          }
+        },
+        {
+          "name": "Negative - Register Weak Password (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"weak@example.com\",\n  \"password\": \"12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Negative - Register Unknown Field (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"extra@example.com\",\n  \"password\": \"StrongPass123\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Negative - Wrong Origin CSRF (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "https://evil.example" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"StrongPass123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Negative - Non-JSON Content-Type (415)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "text/plain" },
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "hello world"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Resources (Planned - Phase 3)",
+      "item": [
+        {
+          "name": "List Resources (Default)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources?page=1&limit=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "12" }
+              ]
+            },
+            "description": "Protected. Newest first with this student's status and pagination."
+          }
+        },
+        {
+          "name": "List Resources (Search + Filters)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources?search=react&domain=Web%20Development&difficulty=Beginner&page=1&limit=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"],
+              "query": [
+                { "key": "search", "value": "react" },
+                { "key": "domain", "value": "Web Development" },
+                { "key": "difficulty", "value": "Beginner" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "12" }
+              ]
+            },
+            "description": "Protected. Filters combine with AND. search is case-insensitive title match (max 100 chars)."
+          }
+        },
+        {
+          "name": "Create Resource",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data._id) {",
+                  "    pm.collectionVariables.set('resourceId', json.data._id);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"MDN JavaScript Guide\",\n  \"description\": \"Comprehensive documentation covering core JavaScript syntax, async programming, and modern ES features.\",\n  \"domain\": \"Web Development\",\n  \"difficulty\": \"Beginner\",\n  \"resourceType\": \"Documentation\",\n  \"url\": \"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resources",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"]
+            },
+            "description": "Protected. Expected: 201 { data } (auto-saves resourceId variable), 400 validation error, or 409 duplicate URL."
+          }
+        },
+        {
+          "name": "Get Resource by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{resourceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "{{resourceId}}"]
+            },
+            "description": "Protected. Expected: 200 { data }, 400 bad ObjectId, or 404 not found."
+          }
+        },
+        {
+          "name": "Negative - Create javascript: URL (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bad URL Test\",\n  \"description\": \"Testing that non-http URLs are strictly rejected by validation.\",\n  \"domain\": \"DSA\",\n  \"difficulty\": \"Beginner\",\n  \"resourceType\": \"Article\",\n  \"url\": \"javascript:alert(1)\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resources",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Progress (Planned - Phase 3)",
+      "item": [
+        {
+          "name": "Mark Resource Completed",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{resourceId}}/progress",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "{{resourceId}}", "progress"]
+            },
+            "description": "Protected. Idempotent upsert for the logged-in user. Repeating keeps the first completedAt. Expected: 200 { data }."
+          }
+        },
+        {
+          "name": "Mark Resource Pending",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "{{clientOrigin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"pending\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{resourceId}}/progress",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "{{resourceId}}", "progress"]
+            },
+            "description": "Protected. Sets status to pending and completedAt to null. Expected: 200 { data }."
+          }
+        },
+        {
+          "name": "Get Progress Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/progress/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "progress", "summary"]
+            },
+            "description": "Protected. Returns { data: { total, completed, pending, byDomain, byDifficulty, recentlyCompleted } } across all resources."
+          }
+        }
+      ]
+    }
+  ]
+}
