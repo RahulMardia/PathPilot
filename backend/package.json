@@ -1,5 +1,5 @@
 {
-  "name": "pathpilot-server",
+  "name": "pathpilot-backend",
   "version": "1.0.0",
   "private": true,
   "description": "Backend API for PathPilot / SkillSynapse learning resource manager",

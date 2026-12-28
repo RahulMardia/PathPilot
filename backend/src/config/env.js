@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load server/.env regardless of which directory the server is started from.
+// Load backend/.env regardless of which directory the server is started from.
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const REQUIRED_ENV_VARS = ['MONGODB_URI', 'JWT_SECRET'];
@@ -15,7 +15,7 @@ function loadEnv() {
 
   if (missing.length > 0) {
     throw new Error(
-      `Missing required environment variable(s): ${missing.join(', ')}. Check server/.env.`
+      `Missing required environment variable(s): ${missing.join(', ')}. Check backend/.env.`
     );
   }
 
