@@ -5,6 +5,8 @@ import morgan from 'morgan';
 import { env } from './config/env.js';
 import healthRoutes from './routes/healthRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import resourceRoutes from './routes/resourceRoutes.js';
+import progressRoutes from './routes/progressRoutes.js';
 import { originCheck } from './middleware/originCheck.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -24,6 +26,8 @@ export function createApp() {
 
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/resources', resourceRoutes);
+  app.use('/api/progress', progressRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

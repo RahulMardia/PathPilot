@@ -7,7 +7,8 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "seed": "node seed/seed.js"
   },
   "engines": {
     "node": ">=20"
