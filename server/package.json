@@ -1,0 +1,27 @@
+{
+  "name": "pathpilot-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend API for PathPilot / SkillSynapse learning resource manager",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.7",
+    "morgan": "^1.12.1",
+    "zod": "^4.6.7"
+  }
+}

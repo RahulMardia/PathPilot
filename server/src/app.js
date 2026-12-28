@@ -1,0 +1,28 @@
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import { env } from './config/env.js';
+import healthRoutes from './routes/healthRoutes.js';
+import { notFound } from './middleware/notFound.js';
+import { errorHandler } from './middleware/errorHandler.js';
+
+export function createApp() {
+  const app = express();
+
+  app.set('trust proxy', env.TRUST_PROXY);
+
+  app.use(helmet());
+  if (env.NODE_ENV !== 'test') {
+    app.use(morgan(env.isProduction ? 'combined' : 'dev'));
+  }
+  app.use(express.json({ limit: '10kb' }));
+  app.use(cookieParser());
+
+  app.use('/api/health', healthRoutes);
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+}
