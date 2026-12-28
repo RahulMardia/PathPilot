@@ -21,6 +21,10 @@ export function createApp() {
   if (env.NODE_ENV !== 'test') {
     app.use(morgan(env.isProduction ? 'combined' : 'dev'));
   }
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.use('/api', apiLimiter);
   app.use('/api', originCheck);
   app.use(express.json({ limit: '10kb' }));

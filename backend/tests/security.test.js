@@ -8,10 +8,11 @@ import { errorHandler } from '../src/middleware/errorHandler.js';
 const app = createApp();
 
 describe('Security and error handling', () => {
-  it('returns 200 ok from /api/health', async () => {
+  it('returns 200 ok from /api/health with Cache-Control: no-store', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
+    expect(res.headers['cache-control']).toBe('no-store');
   });
 
   it('rejects state-changing requests from an untrusted Origin (CSRF protection)', async () => {
